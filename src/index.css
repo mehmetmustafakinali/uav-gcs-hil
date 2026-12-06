@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/*
+  Avionics design tokens.
+  Colour is functional, as on certified glass-cockpit displays:
+  white = normal value, cyan = selected/own-ship path, magenta = active route,
+  green = engaged, amber = caution, red = warning.
+*/
+@theme {
+  --font-sans: 'Barlow Semi Condensed', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, ui-monospace, monospace;
+
+  --color-ink-0: #0b0c0a;
+  --color-ink-1: #141512;
+  --color-ink-2: #1d1e1a;
+  --color-ink-3: #262722;
+  --color-rule: #2a2b26;
+  --color-rule-strong: #3a3b35;
+
+  --color-fg: #e8e6dc;
+  --color-fg-dim: #9a988d;
+  --color-fg-faint: #64635b;
+
+  --color-av-cyan: #46c8e0;
+  --color-av-magenta: #e050f0;
+  --color-av-green: #3ccf5a;
+  --color-av-amber: #f2a900;
+  --color-av-red: #ff3b30;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink-0);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@layer components {
+/* Bezel key: physical-feeling press feedback, no hover glow */
+.key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--color-ink-2);
+  color: var(--color-fg);
+  border: 1px solid var(--color-rule-strong);
+  border-top-color: #4a4b44;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.key:active:not(:disabled) {
+  transform: scale(0.97);
+  background: var(--color-ink-1);
+}
+
+.key:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key:hover:not(:disabled) {
+    background: var(--color-ink-3);
+  }
+}
+
+.key-primary {
+  background: var(--color-fg);
+  color: var(--color-ink-0);
+  border-color: var(--color-fg-dim);
+  border-top-color: #ffffff;
+}
+
+.key-primary:active:not(:disabled) {
+  transform: scale(0.97);
+  background: #d5d2c5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key-primary:hover:not(:disabled) {
+    background: #ffffff;
+  }
+}
+
+.key:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-av-cyan);
+  outline-offset: 1px;
+}
+
+/* Annunciator light strip along the top edge of a key */
+.key-lamp {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 3px;
+  background: transparent;
+}
+
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-fg-dim);
+  border: 1px solid var(--color-rule-strong);
+  padding: 0 4px;
+  line-height: 16px;
+  min-width: 18px;
+  text-align: center;
+  display: inline-block;
+}
+
+/* Master warning flash: hard 1 Hz on/off like a real annunciator, no glow */
+@keyframes master-warning {
+  0%, 49.9% {
+    background-color: var(--color-av-red);
+    color: #fff;
+  }
+  50%, 100% {
+    background-color: #3a0d0a;
+    color: #ffb4ae;
+  }
+}
+
+.warning-flash {
+  animation: master-warning 1s steps(1, end) infinite;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key {
+    transition: background-color 120ms ease;
+  }
+  .key:active:not(:disabled) {
+    transform: none;
+  }
+  .warning-flash {
+    animation: none;
+    background-color: var(--color-av-red);
+    color: #fff;
+  }
+}
